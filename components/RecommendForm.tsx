@@ -87,6 +87,9 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 		if (isLoading) return;
 
 		setRequestError('');
+			setAiResult('');
+			setRecommendWine([]);
+			setWineList([]);
 
 		if (!tapas) {
 			setFieldError(true);
@@ -128,6 +131,13 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 
 			// Fetch wines from API
 			const wines = await getWines(myselect.category, WINE_API_TYPE[myselect.wine] ?? 'Sparkling');
+				if (
+					matches.length < 1 || matches.length > 3 ||
+					matches.some((name) => !wines.some((wine) => wine.engName === name.replace(/"/gi, '')))
+				) {
+					setRequestError('현재 판매 중인 와인으로 추천을 확인하지 못했어요. 다시 시도해 주세요.');
+					return;
+				}
 			setWineList(wines);
 			setRecommendWine(matches);
 			setAiResult(resultMessage);
