@@ -60,9 +60,9 @@ export default async function HomePage() {
 					style={{ width: '24px', height: 'auto', flex: 'none' }}
 				/>
 				<p className='stack'>
-					<span className='perk-label'>네이버 영수증 리뷰 작성 시</span>
+					<span className='perk-label'>네이버 영수증 리뷰(사진첨부) 작성 시</span>
 					<span className='perk-main'>
-						<strong>5,000원</strong> 할인
+						<strong>14,000원</strong> 이하 글라스 와인 증정
 					</span>
 				</p>
 			</div>
