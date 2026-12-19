@@ -50,7 +50,7 @@ export default async function HomePage() {
 						<span className='somm-entry-title'>{copy(lang,'AI 소믈리에 금나리','AI Sommelier','AIソムリエ')}</span>
 						<span className='by-line'>by ChatGPT</span>
 					</span>
-					<span className='somm-entry-sub'>{copy(lang,'취향과 곁들일 음식으로 와인 추천받기','Wine pairings · Korean only','ワインのご提案（韓国語のみ）')}</span>
+					<span className='somm-entry-sub'>{copy(lang,'취향과 곁들일 음식으로 와인 추천받기','Find a wine to pair with your food','お料理とお好みに合うワインを探す')}</span>
 				</span>
 				<Icon name='arrow-right' />
 			</Link>

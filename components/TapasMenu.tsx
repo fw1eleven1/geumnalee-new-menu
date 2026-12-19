@@ -166,7 +166,7 @@ export default function TapasMenu({ groups, lang }: { lang: Locale; groups: Tapa
 								<p className='sheet-price'>{lang !== 'ko' && '₩'}{won(selected.price)}</p>
 								{selected.desc && <p className='sheet-desc'>{selected.desc}</p>}
 								<Link className='btn btn-ghost' href={`/recommend?tapas=${selected.id}&from=tapas`}>
-									{copy(lang, '이 메뉴와 어울리는 와인 찾기', 'Wine pairing (Korean only)', 'ペアリングを探す（韓国語のみ）')}
+									{copy(lang, '이 메뉴와 어울리는 와인 찾기', 'Find a wine for this dish', 'この料理に合うワインを探す')}
 									<Icon name='arrow-right' />
 								</Link>
 							</div>

@@ -20,6 +20,7 @@ export async function POST(request: NextRequest) {
       // 모든 메뉴 페이지 재검증
       revalidatePath('/');
       revalidatePath('/tapas');
+      revalidatePath('/recommend');
       revalidatePath('/wines/conventional');
       revalidatePath('/wines/natural');
       revalidatePath('/wines/glass');

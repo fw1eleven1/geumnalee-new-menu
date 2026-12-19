@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import parse from 'html-react-parser';
+import { copy, type Locale } from '@/lib/locale';
 import { getWines } from '@/lib/api';
 import type { Wine } from '@/types';
 import WineCard from './WineCard';
@@ -26,30 +26,11 @@ interface MySelect {
 }
 
 interface RecommendFormProps {
+	lang: Locale;
 	initialTapasOptions: TapasOption[];
 }
 
 const AI_URL = 'https://asia-northeast3-geumnalee.cloudfunctions.net/recommendAI/api/recommend';
-
-const WINE_TYPES = [
-	{ value: 'red', label: '레드' },
-	{ value: 'white', label: '화이트' },
-	{ value: 'orange', label: '오렌지', only: 'natural' },
-	{ value: 'sparkling', label: '스파클링', only: 'conventional' },
-] as const;
-
-const BODIES = [
-	{ value: '가벼운 바디감', label: '가벼운' },
-	{ value: '적당한 바디감', label: '적당한' },
-	{ value: '묵직한 바디감', label: '묵직한' },
-];
-
-const TASTES = [
-	{ value: '', label: '상관없음' },
-	{ value: 'acid', label: '산미' },
-	{ value: 'tannin', label: '탄닌감' },
-	{ value: 'sweet', label: '단맛' },
-];
 
 const WINE_API_TYPE: Record<string, string> = { red: 'Red', white: 'White', orange: 'Orange', sparkling: 'Sparkling' };
 
@@ -59,7 +40,28 @@ const readPrefill = () => new URLSearchParams(window.location.search).get('tapas
 
 const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function RecommendForm({ initialTapasOptions }: RecommendFormProps) {
+export default function RecommendForm({ initialTapasOptions, lang }: RecommendFormProps) {
+	const t = (ko: string, en: string, ja: string) => copy(lang, ko, en, ja);
+	const WINE_TYPES = [
+		{ value: 'red', label: t('레드', 'Red', '赤') },
+		{ value: 'white', label: t('화이트', 'White', '白') },
+		{ value: 'orange', label: t('오렌지', 'Orange', 'オレンジ'), only: 'natural' },
+		{ value: 'sparkling', label: t('스파클링', 'Sparkling', 'スパークリング'), only: 'conventional' },
+	] as const;
+
+	const BODIES = [
+		{ value: '가벼운 바디감', label: t('가벼운', 'Light', '軽め') },
+		{ value: '적당한 바디감', label: t('적당한', 'Medium', '中程度') },
+		{ value: '묵직한 바디감', label: t('묵직한', 'Full', '重め') },
+	];
+
+	const TASTES = [
+		{ value: '', label: t('상관없음', 'No preference', 'おまかせ') },
+		{ value: 'acid', label: t('산미', 'Acidity', '酸味') },
+		{ value: 'tannin', label: t('탄닌감', 'Tannins', 'タンニン') },
+		{ value: 'sweet', label: t('단맛', 'Sweetness', '甘み') },
+	];
+
 	const [myselect, setMyselect] = useState<MySelect>({
 		category: 'conventional',
 		wine: 'red',
@@ -71,10 +73,8 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 	const [tapas2Id, setTapas2Id] = useState('');
 	const [fieldError, setFieldError] = useState(false);
 	const [requestError, setRequestError] = useState('');
-	const [aiResult, setAiResult] = useState('');
+	const [recommended, setRecommended] = useState<{ wine: Wine; reason: string }[]>([]);
 	const [isLoading, setIsLoading] = useState(false);
-	const [recommendWine, setRecommendWine] = useState<string[]>([]);
-	const [wineList, setWineList] = useState<Wine[]>([]);
 	const resultRef = useRef<HTMLDivElement>(null);
 	const tapasRef = useRef<HTMLButtonElement | null>(null);
 
@@ -87,9 +87,7 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 		if (isLoading) return;
 
 		setRequestError('');
-			setAiResult('');
-			setRecommendWine([]);
-			setWineList([]);
+		setRecommended([]);
 
 		if (!tapas) {
 			setFieldError(true);
@@ -100,6 +98,7 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 
 		const selected = {
 			...myselect,
+			locale: lang,
 			tapas: tapas.value,
 			tapas2: tapas2?.value,
 		};
@@ -115,35 +114,26 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 
 			const json = await response.json();
 
-			if (json.result === 'error') {
-				setRequestError('추천을 받지 못했어요. 잠시 후 다시 시도해 주세요.');
+			if (!response.ok || json.result !== 'success' || json.locale !== lang || !Array.isArray(json.recommendations)) {
+				setRequestError(t('추천을 받지 못했어요. 잠시 후 다시 시도해 주세요.', 'We couldn’t find a pairing. Please try again shortly.', 'おすすめを取得できませんでした。しばらくしてからお試しください。'));
 				return;
 			}
 
-			const resultMessage = json.msg.replace(/[*_]{2}([^*_]+)[*_]{2}/g, '<b>$1</b>');
-
-			const regex = /\*\*(.*?)\*\*/g;
-			let match;
-			const matches: string[] = [];
-			while ((match = regex.exec(json.msg)) !== null) {
-				matches.push(match[1]);
+			const wines = await getWines(myselect.category, WINE_API_TYPE[myselect.wine], lang);
+			const picks: { wine: Wine; reason: string }[] = [];
+			for (const item of json.recommendations) {
+				const wine = wines.find(w => w.id === item.wineId);
+				if (!wine || picks.some(p => p.wine.id === wine.id) || typeof item.reason !== 'string' || !item.reason.trim()) break;
+				picks.push({ wine, reason: item.reason });
 			}
-
-			// Fetch wines from API
-			const wines = await getWines(myselect.category, WINE_API_TYPE[myselect.wine] ?? 'Sparkling');
-				if (
-					matches.length < 1 || matches.length > 3 ||
-					matches.some((name) => !wines.some((wine) => wine.engName === name.replace(/"/gi, '')))
-				) {
-					setRequestError('현재 판매 중인 와인으로 추천을 확인하지 못했어요. 다시 시도해 주세요.');
-					return;
-				}
-			setWineList(wines);
-			setRecommendWine(matches);
-			setAiResult(resultMessage);
+			if (!picks.length || picks.length > 3 || picks.length !== json.recommendations.length) {
+				setRequestError(t('현재 판매 중인 와인으로 추천을 확인하지 못했어요. 다시 시도해 주세요.', 'Availability has changed. Please try again.', '在庫状況が変わりました。もう一度お試しください。'));
+				return;
+			}
+			setRecommended(picks);
 		} catch (err) {
 			console.error(err);
-			setRequestError('추천을 받지 못했어요. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.');
+			setRequestError(t('추천을 받지 못했어요. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.', 'Check your connection and try again.', '通信環境をご確認のうえ、もう一度お試しください。'));
 		} finally {
 			setIsLoading(false);
 		}
@@ -169,22 +159,15 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 	};
 
 	useEffect(() => {
-		if (isLoading || aiResult) {
+		if (isLoading || recommended.length) {
 			resultRef.current?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' });
 		}
-	}, [isLoading, aiResult]);
+	}, [isLoading, recommended]);
 
 	const resetRecommend = () => {
-		setAiResult('');
-		setWineList([]);
-		setRecommendWine([]);
+		setRecommended([]);
 		document.getElementById('somm-top')?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth' });
 	};
-
-	// AI 답변에서 굵게 표시된 영문 이름과 리스트를 맞춰 추천 와인 카드를 만든다
-	const recommended = recommendWine
-		.map((v) => wineList.find((x) => x.engName === v.replace(/"/gi, '')))
-		.filter((x, i, arr): x is Wine => x !== undefined && arr.findIndex((y) => y?.id === x.id) === i);
 
 	// 음식 목록은 구분 없이 하나로 (메뉴 페이지와 같은 순서: 메인 → 사이드)
 	const orderedTapas = [
@@ -209,7 +192,7 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 					sendToAI();
 				}}>
 				<fieldset>
-					<legend>와인 타입</legend>
+					<legend>{t('와인 타입', 'Wine type', 'ワインの種類')}</legend>
 					<div className='seg'>
 						{WINE_TYPES.filter((t) => !('only' in t) || t.only === myselect.category).map((t) => (
 							<label key={t.value} className='choice'>
@@ -228,46 +211,47 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 
 				<div className={`field${fieldError ? ' is-error' : ''}`}>
 					<label className='label' id='tapas1-label' htmlFor='tapas1'>
-						곁들일 음식<span className='req'>필수</span>
+						{t('곁들일 음식', 'Dish', 'お料理')}<span className='req'>{t('필수', 'Required', '必須')}</span>
 					</label>
 					<SelectSheet
+						closeLabel={t('닫기', 'Close', '閉じる')}
 						id='tapas1'
 						labelId='tapas1-label'
-						title='곁들일 음식'
+						title={t('곁들일 음식', 'Dish', 'お料理')}
 						value={tapasId}
-						placeholder='음식을 선택해 주세요'
-						options={tapasOptions(tapas2Id, '추가 음식으로 선택됨')}
+						placeholder={t('음식을 선택해 주세요', 'Choose a dish', '料理を選んでください')}
+						options={tapasOptions(tapas2Id, t('추가 음식으로 선택됨', 'Selected as second dish', '追加のお料理で選択済み'))}
 						onChange={handleTapas}
-						invalid={fieldError}
 						describedBy={fieldError ? 'tapas1-err' : undefined}
 						triggerRef={tapasRef}
 					/>
 					{fieldError && (
 						<p className='field-error' id='tapas1-err'>
 							<Icon name='alert' />
-							<span>곁들일 음식을 한 가지 골라 주세요. 음식에 맞춰 와인을 추천해 드려요.</span>
+							<span>{t('곁들일 음식을 한 가지 골라 주세요. 음식에 맞춰 와인을 추천해 드려요.', 'Choose a dish so we can suggest a pairing.', 'お料理を一品選んでください。')}</span>
 						</p>
 					)}
 				</div>
 
 				<div className='field'>
 					<label className='label' id='tapas2-label' htmlFor='tapas2'>
-						추가 음식<span className='opt'>선택</span>
+						{t('추가 음식', 'Second dish', 'もう一品')}<span className='opt'>{t('선택', 'Optional', '任意')}</span>
 					</label>
 					<SelectSheet
+						closeLabel={t('닫기', 'Close', '閉じる')}
 						id='tapas2'
 						labelId='tapas2-label'
-						title='추가 음식'
+						title={t('추가 음식', 'Second dish', 'もう一品')}
 						value={tapas2Id}
-						placeholder='선택 안 함'
-						emptyLabel='선택 안 함'
-						options={tapasOptions(tapasId, '곁들일 음식으로 선택됨')}
+						placeholder={t('선택 안 함', 'None', '選択しない')}
+						emptyLabel={t('선택 안 함', 'None', '選択しない')}
+						options={tapasOptions(tapasId, t('곁들일 음식으로 선택됨', 'Already selected', '選択済み'))}
 						onChange={setTapas2Id}
 					/>
 				</div>
 
 				<fieldset>
-					<legend>바디감</legend>
+					<legend>{t('바디감', 'Body', 'ボディ')}</legend>
 					<div className='seg'>
 						{BODIES.map((b) => (
 							<label key={b.value} className='choice'>
@@ -286,7 +270,7 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 
 				<fieldset>
 					<legend>
-						더 원하는 맛<span className='opt'>선택</span>
+						{t('더 원하는 맛', 'Taste preference', 'お好みの味わい')}<span className='opt'>{t('선택', 'Optional', '任意')}</span>
 					</legend>
 					<div className='picks'>
 						{TASTES.map((t) => (
@@ -311,9 +295,9 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 					</p>
 				)}
 
-				{aiResult === '' && (
-					<button className='btn btn-primary' type='submit' aria-busy={isLoading}>
-						{isLoading ? '추천하는 중…' : '와인 추천받기'}
+				{!recommended.length && (
+					<button className='btn btn-primary' type='submit' aria-busy={isLoading} disabled={isLoading}>
+						{isLoading ? t('추천하는 중…', 'Finding wines…', '選んでいます…') : t('와인 추천받기', 'Find my wines', 'おすすめを見る')}
 					</button>
 				)}
 			</form>
@@ -321,7 +305,7 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 			<div ref={resultRef} aria-live='polite'>
 				{isLoading && (
 					<div className='loading'>
-						<p className='loading-msg'>AI 소믈리에 금나리가 답변을 작성하고 있어요…</p>
+						<p className='loading-msg'>{t('AI 소믈리에 금나리가 답변을 작성하고 있어요…', 'Our AI sommelier is matching wines to your meal…', 'AIソムリエがお料理に合うワインを選んでいます…')}</p>
 						<div className='loading-track' aria-hidden='true'>
 							<i />
 						</div>
@@ -339,23 +323,20 @@ export default function RecommendForm({ initialTapasOptions }: RecommendFormProp
 					</div>
 				)}
 
-				{!isLoading && aiResult && (
+				{!isLoading && recommended.length > 0 && (
 					<section className='result' aria-labelledby='result-h'>
-						<SectionHead id='result-h' title='For You' ko='금나리의 추천' />
-						<div className='answer'>{parse(aiResult)}</div>
-
-						{recommended.length > 0 && (
-							<ul className='wine-list' role='list'>
-								{recommended.map((x) => (
-									<li key={x.id}>
-										<WineCard wine={x} idPrefix='rec' />
-									</li>
-								))}
-							</ul>
-						)}
+						<SectionHead id='result-h' title='For You' ko={t('금나리의 추천', '', 'おすすめのワイン')} />
+						<ul className='wine-list' role='list'>
+							{recommended.map(({ wine, reason }) => (
+								<li key={wine.id}>
+									<div className='answer'><strong>{wine.engName}</strong><br />{reason}</div>
+									<WineCard wine={wine} idPrefix='rec' />
+								</li>
+							))}
+						</ul>
 
 						<button type='button' className='btn btn-ghost' onClick={resetRecommend}>
-							다시 추천받기
+							{t('다시 추천받기', 'Try another pairing', 'もう一度選ぶ')}
 						</button>
 					</section>
 				)}

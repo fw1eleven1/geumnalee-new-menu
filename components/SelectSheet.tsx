@@ -23,7 +23,7 @@ interface SelectSheetProps {
 	onChange: (value: string) => void;
 	/** 선택 해제용 첫 줄 (선택 항목일 때만) */
 	emptyLabel?: string;
-	invalid?: boolean;
+	closeLabel: string;
 	describedBy?: string;
 	triggerRef?: RefObject<HTMLButtonElement | null>;
 }
@@ -41,7 +41,7 @@ export default function SelectSheet({
 	options,
 	onChange,
 	emptyLabel,
-	invalid,
+	closeLabel,
 	describedBy,
 	triggerRef,
 }: SelectSheetProps) {
@@ -183,7 +183,6 @@ export default function SelectSheet({
 				aria-haspopup='listbox'
 				aria-expanded={phase === 'open' || phase === 'enter'}
 				aria-labelledby={`${labelId} ${id}`}
-				aria-invalid={invalid || undefined}
 				aria-describedby={describedBy}
 				onClick={(e) => openSheet(e.detail === 0)}>
 				<span className='select-value'>{selected?.label ?? placeholder}</span>
@@ -205,7 +204,7 @@ export default function SelectSheet({
 							<h2 className='sheet-title' id={`${id}-title`}>
 								{title}
 							</h2>
-							<button type='button' className='icon-btn' aria-label='닫기' onClick={close}>
+							<button type='button' className='icon-btn' aria-label={closeLabel} onClick={close}>
 								<Icon name='close' />
 							</button>
 						</div>
