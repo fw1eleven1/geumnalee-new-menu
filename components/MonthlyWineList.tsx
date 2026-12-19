@@ -1,3 +1,4 @@
+import { copy } from '@/lib/locale';
 import WineCard from './WineCard';
 import type { MonthlyWineItem } from '@/types';
 import { wineAnchor, won } from '@/lib/wine';
@@ -18,14 +19,14 @@ export default function MonthlyWineList({ items }: MonthlyWineListProps) {
 						href={`/wines/conventional#${wineAnchor(v.id)}`}
 						price={
 							<>
-								<span className='price-now'>{won(discountedPrice)}</span>
+								<span className='price-now'>{v.translation && '₩'}{won(discountedPrice)}</span>
 								{discountRate > 0 && (
 									<>
 										<s className='price-was'>
-											<span className='sr-only'>정가 </span>
-											{won(v.price)}
+											<span className='sr-only'>{copy(v.translation?.locale ?? 'ko', '정가 ', 'Regular price ', '通常価格 ')}</span>
+											{v.translation && '₩'}{won(v.price)}
 										</s>
-										<span className='price-off'>{discountRate}% 할인</span>
+										<span className='price-off'>{discountRate}% {copy(v.translation?.locale ?? 'ko', '할인', 'off', '割引')}</span>
 									</>
 								)}
 							</>

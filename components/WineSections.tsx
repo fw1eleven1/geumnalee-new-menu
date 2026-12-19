@@ -1,3 +1,6 @@
+import { Suspense } from 'react';
+import { menuLocale } from '@/lib/menu-locale';
+import { copy } from '@/lib/locale';
 import type { Wine } from '@/types';
 import { WINE_TYPE_META } from '@/lib/wine';
 import SectionHead from './SectionHead';
@@ -14,19 +17,23 @@ interface WineSectionsProps {
 }
 
 // 와인 종류별 섹션 + 상단 바로가기 (보틀 · 글라스 · 내추럴 페이지 공용)
-export default function WineSections({ wines, order, prefix, priceSuffix }: WineSectionsProps) {
+export default async function WineSections({ wines, order, prefix, priceSuffix }: WineSectionsProps) {
+	const lang = await menuLocale();
+	const ja = { Champagne: 'シャンパーニュ', Sparkling: 'スパークリング', Red: '赤', White: '白', Orange: 'オレンジ' };
 	const groups = order
 		.map((type) => ({ type, id: `${prefix}-${type.toLowerCase()}`, ...WINE_TYPE_META[type], items: wines.filter((w) => w.type === type) }))
 		.filter((g) => g.items.length > 0);
 
 	return (
 		<>
-			<SectionRail label='와인 종류 바로가기' items={groups.map((g) => ({ id: g.id, label: g.label }))} />
+			<SectionRail label={copy(lang, '와인 종류 바로가기', 'Wine types', 'ワインの種類')} items={groups.map((g) => ({ id: g.id, label: lang === 'ja' ? ja[g.type] : g.label }))} />
 			<div className='page'>
 				{groups.map((g) => (
 					<section key={g.id} className='sec' id={g.id} aria-labelledby={`${g.id}-h`}>
-						<SectionHead id={`${g.id}-h`} title={g.title} />
-						<WineList wines={g.items} priceSuffix={priceSuffix} />
+						<SectionHead id={`${g.id}-h`} title={lang === 'ja' ? ja[g.type] : g.title} />
+						<Suspense fallback={null}>
+							<WineList wines={g.items} priceSuffix={priceSuffix} />
+						</Suspense>
 					</section>
 				))}
 			</div>

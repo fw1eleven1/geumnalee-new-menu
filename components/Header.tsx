@@ -4,13 +4,15 @@ import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import Language from './Language';
+import { copy, type Locale } from '@/lib/locale';
 import Icon from './Icon';
 
 // 쿼리스트링의 from 값 (정적 렌더링을 깨지 않도록 useSearchParams 대신 location 을 직접 읽는다)
 const noopSubscribe = () => () => {};
 const readFrom = () => new URLSearchParams(window.location.search).get('from');
 
-export default function Header() {
+export default function Header({ lang }: { lang: Locale }) {
 	const pathname = usePathname();
 	const from = useSyncExternalStore(noopSubscribe, readFrom, () => null);
 
@@ -47,15 +49,15 @@ export default function Header() {
 			: { href: '/', label: '메인으로' };
 
 	// 홈은 엠블럼 로고가 헤더 역할을 하므로 숨긴다
-	if (pathname === '/') return null;
+	if (pathname === '/') return <div className="home-language"><Language lang={lang} /></div>;
 
 	return (
 		<header className='app-header'>
 			<div className='app-header-inner'>
-				<Link className='icon-btn' href={back.href} aria-label={back.label}>
+				<Link className='icon-btn' href={back.href} aria-label={copy(lang, back.label, 'Back', '戻る')}>
 					<Icon name='arrow-left' />
 				</Link>
-				<Link className='brand-link' href='/' aria-label='금나리 메인'>
+				<Link className='brand-link' href='/' aria-label='GEUMNALEE'>
 					<Image
 						src='/images/logo_header.png'
 						alt='GEUMNALEE TAPAS BAR'
@@ -66,6 +68,7 @@ export default function Header() {
 					/>
 				</Link>
 				<span className='icon-btn icon-spacer' aria-hidden='true' />
+				<Language lang={lang} />
 			</div>
 		</header>
 	);

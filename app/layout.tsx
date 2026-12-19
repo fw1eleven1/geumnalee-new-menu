@@ -1,3 +1,4 @@
+import { menuLocale } from '@/lib/menu-locale';
 import type { Metadata, Viewport } from 'next';
 import { Marcellus } from 'next/font/google';
 import Header from '@/components/Header';
@@ -25,15 +26,16 @@ export const viewport: Viewport = {
 	themeColor: '#ffffff',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const lang = await menuLocale();
 	return (
-		<html lang='ko' className={marcellus.variable}>
+		<html lang={lang} className={marcellus.variable}>
 			<body className='antialiased'>
-				<Header />
+				<Header lang={lang} />
 				<main>{children}</main>
 			</body>
 		</html>

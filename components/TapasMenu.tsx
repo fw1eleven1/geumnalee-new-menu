@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffectEvent, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { copy, type Locale } from '@/lib/locale';
 import type { Tapas } from '@/types';
 import { won } from '@/lib/wine';
 import SectionHead from './SectionHead';
@@ -18,17 +19,17 @@ export interface TapasGroup {
 const EXIT_MS = 210;
 const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function Placeholder() {
+function Placeholder({ lang }: { lang: Locale }) {
 	return (
 		<span className='dish-ph'>
 			<Image src='/images/logo_newmain.png' alt='' width={622} height={622} />
-			<span>사진 준비 중</span>
+			<span>{copy(lang, '사진 준비 중', 'Photo coming soon', '写真準備中')}</span>
 		</span>
 	);
 }
 
 // MENU 페이지 — 메뉴 목록과, 누르면 아래에서 올라오는 상세 시트
-export default function TapasMenu({ groups }: { groups: TapasGroup[] }) {
+export default function TapasMenu({ groups, lang }: { lang: Locale; groups: TapasGroup[] }) {
 	const [selected, setSelected] = useState<Tapas | null>(null);
 	const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>('closed');
 	const triggerRef = useRef<HTMLElement | null>(null);
@@ -49,7 +50,7 @@ export default function TapasMenu({ groups }: { groups: TapasGroup[] }) {
 		requestAnimationFrame(() => requestAnimationFrame(() => setPhase('open')));
 	};
 
-	const close = useCallback(() => {
+	const close = () => {
 		setPhase('closing');
 		const finish = () => {
 			setSelected(null);
@@ -58,7 +59,8 @@ export default function TapasMenu({ groups }: { groups: TapasGroup[] }) {
 		};
 		if (prefersReduced()) finish();
 		else timerRef.current = window.setTimeout(finish, EXIT_MS);
-	}, []);
+	};
+	const closeOnEscape = useEffectEvent(close);
 
 	// 시트가 떠 있는 동안: 배경 스크롤 잠금, Esc 로 닫기, Tab 포커스 가두기
 	useEffect(() => {
@@ -68,7 +70,7 @@ export default function TapasMenu({ groups }: { groups: TapasGroup[] }) {
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
 				e.preventDefault();
-				close();
+				closeOnEscape();
 				return;
 			}
 			if (e.key !== 'Tab' || !panelRef.current) return;
@@ -89,7 +91,7 @@ export default function TapasMenu({ groups }: { groups: TapasGroup[] }) {
 			html.classList.remove('is-locked');
 			document.removeEventListener('keydown', onKey);
 		};
-	}, [selected, close]);
+	}, [selected]);
 
 	useEffect(() => {
 		if (phase !== 'open') return;
@@ -104,7 +106,7 @@ export default function TapasMenu({ groups }: { groups: TapasGroup[] }) {
 		<>
 			{groups.map((g) => (
 				<section key={g.id} className='sec' id={g.id} aria-labelledby={`${g.id}-h`}>
-					<SectionHead id={`${g.id}-h`} title={g.title} />
+					<SectionHead id={`${g.id}-h`} title={lang === 'ja' ? 'タパス' : g.title} />
 					<ul className='dish-list' role='list'>
 						{g.items.map((item) => (
 							<li key={item.id}>
@@ -116,13 +118,13 @@ export default function TapasMenu({ groups }: { groups: TapasGroup[] }) {
 									<span className='dish-text'>
 										<span className='dish-name'>{item.name}</span>
 										{item.desc && <span className='dish-desc'>{item.desc}</span>}
-										<span className='dish-price'>{won(item.price)}</span>
+										<span className='dish-price'>{lang !== 'ko' && '₩'}{won(item.price)}</span>
 									</span>
 									<span className='dish-thumb'>
 										{item.img ? (
 											<Image src={item.img} alt='' width={300} height={300} unoptimized />
 										) : (
-											<Placeholder />
+											<Placeholder lang={lang} />
 										)}
 									</span>
 								</button>
@@ -143,8 +145,8 @@ export default function TapasMenu({ groups }: { groups: TapasGroup[] }) {
 						tabIndex={-1}
 						ref={panelRef}>
 						<div className='sheet-bar'>
-							<span className='eyebrow'>Tapas · 타파스</span>
-							<button type='button' className='icon-btn' aria-label='닫기' onClick={close} ref={closeBtnRef}>
+							<span className='eyebrow'>{copy(lang, 'Tapas · 타파스', 'Tapas', 'Tapas · タパス')}</span>
+							<button type='button' className='icon-btn' aria-label={copy(lang, '닫기', 'Close', '閉じる')} onClick={close} ref={closeBtnRef}>
 								<Icon name='close' />
 							</button>
 						</div>
@@ -154,17 +156,17 @@ export default function TapasMenu({ groups }: { groups: TapasGroup[] }) {
 									// 상세에서는 사진을 자르지 않고 원본 비율 그대로
 									<Image src={selected.img} alt={selected.name} width={900} height={900} unoptimized />
 								) : (
-									<Placeholder />
+									<Placeholder lang={lang} />
 								)}
 							</div>
 							<div className='sheet-content'>
 								<h2 className='sheet-name' id='sheet-title'>
 									{selected.name}
 								</h2>
-								<p className='sheet-price'>{won(selected.price)}</p>
+								<p className='sheet-price'>{lang !== 'ko' && '₩'}{won(selected.price)}</p>
 								{selected.desc && <p className='sheet-desc'>{selected.desc}</p>}
 								<Link className='btn btn-ghost' href={`/recommend?tapas=${selected.id}&from=tapas`}>
-									이 메뉴와 어울리는 와인 찾기
+									{copy(lang, '이 메뉴와 어울리는 와인 찾기', 'Wine pairing (Korean only)', 'ペアリングを探す（韓国語のみ）')}
 									<Icon name='arrow-right' />
 								</Link>
 							</div>

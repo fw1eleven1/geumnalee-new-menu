@@ -1,3 +1,4 @@
+import { copy } from '@/lib/locale';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import type { Wine } from '@/types';
@@ -18,21 +19,26 @@ interface WineCardProps {
 }
 
 export default function WineCard({ wine: v, price, unit, href }: WineCardProps) {
+	const translated = v.translation;
+	const lang = translated?.locale ?? 'ko';
+	const name = (translated && v.engName?.trim()) || v.name.trim();
+	const vivino = translated?.vivino || v.vivino;
+	const opinion = translated?.opinion || v.opinion;
 	const region = formatRegion(v.made);
 	const meta = [v.year, region].filter(Boolean) as string[];
-	const accolades = v.vivino
-		? v.vivino
+	const accolades = vivino
+		? vivino
 				.split('\n')
 				.map((s) => s.trim())
 				.filter(Boolean)
 		: [];
-	const desc = v.desc?.trim();
+	const desc = translated?.desc || v.desc?.trim();
 
 	const body = (
 		<>
 			<div className='wine-body'>
-				<h3 className='wine-name'>{v.name.trim()}</h3>
-				{v.engName && (
+				<h3 className='wine-name'>{name}</h3>
+				{!translated && v.engName && (
 					<span className='wine-eng' lang='en'>
 						{v.engName.trim()}
 					</span>
@@ -53,7 +59,7 @@ export default function WineCard({ wine: v, price, unit, href }: WineCardProps) 
 				)}
 				{v.grape && <p className='wine-grape'>{v.grape}</p>}
 				<p className='wine-price'>
-					{price ?? <span className='price-now'>{won(v.price)}</span>}
+					{price ?? <span className='price-now'>{translated && '₩'}{won(v.price)}</span>}
 					{unit && <span className='price-unit'>{unit}</span>}
 				</p>
 				{desc && (
@@ -61,10 +67,10 @@ export default function WineCard({ wine: v, price, unit, href }: WineCardProps) 
 						<p className='wine-desc'>{desc}</p>
 					</div>
 				)}
-				{v.opinion && <p className='wine-desc'>{v.opinion}</p>}
-				{v.rating && v.rating.length > 0 && <Rating rating={v.rating} maxRating={v.maxRating} />}
+				{opinion && <p className='wine-desc'>{opinion}</p>}
+				{v.rating && v.rating.length > 0 && <Rating lang={lang} rating={v.rating} maxRating={v.maxRating} />}
 				{accolades.length > 0 && (
-					<ul className='accolades' lang='en'>
+					<ul className='accolades' lang={translated?.vivino ? lang : 'en'}>
 						{accolades.map((a, i) => (
 							<li key={i}>{a}</li>
 						))}
@@ -72,7 +78,7 @@ export default function WineCard({ wine: v, price, unit, href }: WineCardProps) 
 				)}
 				{href && (
 					<span className='wine-go'>
-						리스트에서 보기
+						{copy(lang, '리스트에서 보기', 'View in wine list', 'リストで見る')}
 						<Icon name='arrow-right' />
 					</span>
 				)}
@@ -80,7 +86,7 @@ export default function WineCard({ wine: v, price, unit, href }: WineCardProps) 
 			<div className='wine-bottle'>
 				{v.img && (
 					// 병 이미지는 원본 비율 그대로 (width/height 는 자리 잡기용 대략값, 실제 비율은 height:auto 가 따른다)
-					<Image src={v.img} alt={`${v.name.trim()} 병`} width={160} height={600} unoptimized />
+					<Image src={v.img} alt={name} width={160} height={600} unoptimized />
 				)}
 			</div>
 		</>
@@ -88,7 +94,6 @@ export default function WineCard({ wine: v, price, unit, href }: WineCardProps) 
 
 	// 일반 <a> — 전체 페이지 이동이라야 :target 강조와 앵커 스크롤이 정확히 동작한다
 	return href ? (
-		// eslint-disable-next-line @next/next/no-html-link-for-pages
 		<a className='wine' href={href}>
 			{body}
 		</a>

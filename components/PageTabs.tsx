@@ -1,3 +1,5 @@
+import { menuLocale } from '@/lib/menu-locale';
+import { copy } from '@/lib/locale';
 import Link from 'next/link';
 
 const TABS = [
@@ -17,15 +19,17 @@ interface PageTabsProps {
 }
 
 // MENU · BOTTLE · GLASS 페이지 상단 — 홈을 거치지 않고 바로 오가는 탭
-export default function PageTabs({ active, sub, title }: PageTabsProps) {
+export default async function PageTabs({ active, sub, title }: PageTabsProps) {
+	const lang = await menuLocale();
+	const titles = { menu: 'メニュー', bottle: 'ボトル', glass: 'グラス' };
 	const current = TABS.find((t) => t.key === active)!;
 	return (
 		<div className='page masthead'>
-			<h1 className='sr-only'>{title ?? current.title}</h1>
-			<nav className='tabs' aria-label='메뉴판 이동'>
+			<h1 className='sr-only'>{copy(lang, title ?? current.title, current.label, titles[active])}</h1>
+			<nav className='tabs' aria-label={copy(lang, '메뉴판 이동', 'Menu navigation', 'メニューの切り替え')}>
 				{TABS.map((t) => (
 					<Link key={t.key} className='tab' href={t.href} aria-current={t.key === active ? 'page' : undefined}>
-						{t.label}
+						{lang === 'ja' ? titles[t.key] : t.label}
 					</Link>
 				))}
 			</nav>
