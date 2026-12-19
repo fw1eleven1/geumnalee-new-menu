@@ -6,7 +6,7 @@ export function selectLocale(saved?: string, accept = ''): Locale {
 	const preferences = accept.toLowerCase().split(',').map(entry => {
 		const [tag, weight] = entry.trim().split(/\s*;\s*q=/);
 		return { lang: tag.split('-')[0], weight: Number(weight ?? 1) };
-	}).filter(p => p.weight > 0).sort((a,b) => b.weight - a.weight);
+	}).filter(p => p.lang && p.lang !== '*' && p.weight > 0).sort((a,b) => b.weight - a.weight);
 	for (const { lang } of preferences) {
 		if (lang === 'ko' || lang === 'en' || lang === 'ja') return lang;
 	}
