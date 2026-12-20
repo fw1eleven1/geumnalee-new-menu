@@ -1,3 +1,4 @@
+import VisitTracker from '@/components/VisitTracker';
 import { menuLocale } from '@/lib/menu-locale';
 import type { Metadata, Viewport } from 'next';
 import { Marcellus } from 'next/font/google';
@@ -37,6 +38,7 @@ export default async function RootLayout({
 			<body className='antialiased'>
 				<Header lang={lang} />
 				<main>{children}</main>
+				{process.env.MENU_STATS_KEY && <VisitTracker lang={lang} />}
 			</body>
 		</html>
 	);
