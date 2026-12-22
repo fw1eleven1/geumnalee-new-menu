@@ -4,7 +4,7 @@ export interface WineRating {
 }
 
 export interface Wine {
-  translation?: { locale: 'en' | 'ja'; desc?: string; opinion?: string; vivino?: string } | null;
+  translation?: { locale: 'en' | 'ja' | 'es'; desc?: string; opinion?: string; vivino?: string } | null;
   id: string;
   name: string;
   engName: string;
@@ -23,7 +23,7 @@ export interface Wine {
 }
 
 export interface Tapas {
-  translation?: { locale: 'en' | 'ja'; name: string; desc?: string } | null;
+  translation?: { locale: 'en' | 'ja' | 'es'; name: string; desc?: string } | null;
   id: string;
   name: string;
   price: number;

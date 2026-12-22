@@ -54,7 +54,7 @@ export default function Header({ lang }: { lang: Locale }) {
 	return (
 		<header className='app-header'>
 			<div className='app-header-inner'>
-				<Link className='icon-btn' href={back.href} aria-label={copy(lang, back.label, 'Back', '戻る')}>
+				<Link className='icon-btn' href={back.href} aria-label={copy(lang, back.label, 'Back', '戻る', 'Volver')}>
 					<Icon name='arrow-left' />
 				</Link>
 				<Link className='brand-link' href='/' aria-label='GEUMNALEE'>

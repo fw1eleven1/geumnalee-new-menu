@@ -1270,11 +1270,11 @@
 }
 .app-header-inner { position: relative; }
 .app-header-inner .language { position: absolute; right: var(--gutter); }
-body:lang(ja) { word-break: normal; }
-.tab:lang(ja) { font-size: clamp(16px, 5vw, 22px); }
+body:is(:lang(ja), :lang(es)) { word-break: normal; }
+.tab:is(:lang(ja), :lang(es)) { font-size: clamp(16px, 5vw, 22px); }
 .wine-name, .wine-desc, .dish-name, .dish-desc, .sheet-name { overflow-wrap: anywhere; }
 
-.somm:lang(ja) .seg .choice span {
+.somm:is(:lang(ja), :lang(es)) .seg .choice span {
 	font-size: clamp(12px, 3.6vw, 16px);
 	padding-inline: 2px;
 }

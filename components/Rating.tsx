@@ -10,9 +10,9 @@ interface RatingProps {
 // 바디·산미·당도 — ●○ 대신 칸 막대 (칸 수 = maxRating)
 export default function Rating({ lang, rating, maxRating }: RatingProps) {
 	const labels: Record<string, string> = {
-		바디: copy(lang, '바디', 'Body', 'ボディ'),
-		산미: copy(lang, '산미', 'Acidity', '酸味'),
-		당도: copy(lang, '당도', 'Sweetness', '甘み'),
+		바디: copy(lang, '바디', 'Body', 'ボディ', 'Cuerpo'),
+		산미: copy(lang, '산미', 'Acidity', '酸味', 'Acidez'),
+		당도: copy(lang, '당도', 'Sweetness', '甘み', 'Dulzor'),
 	};
 	const max = maxRating || 5;
 	return (

@@ -18,6 +18,7 @@ const INDEX = [
 
 export default async function HomePage() {
 	const lang = await menuLocale();
+	const spanish = ['Carta', 'Vinos por botella', 'Vinos por copa'];
 	const japanese = ['お料理', 'ボトルワイン', 'グラスワイン'];
 	const monthlyWines = await getMonthlyWines(lang).catch(() => []);
 
@@ -34,11 +35,11 @@ export default async function HomePage() {
 				/>
 			</h1>
 
-			<nav className='index' aria-label={copy(lang,'메뉴판','Menu','メニュー')}>
+			<nav className='index' aria-label={copy(lang,'메뉴판','Menu','メニュー', 'Carta')}>
 				{INDEX.map((row, i) => (
 					<Link key={row.href} className='index-row' href={row.href}>
 						<span className='index-no'>{row.no}</span>
-						<span className='index-title'>{lang === 'ja' ? japanese[i] : row.title}</span>
+						<span className='index-title'>{lang === 'ja' ? japanese[i] : lang === 'es' ? spanish[i] : row.title}</span>
 						<Icon name='arrow-right' className='index-arrow' />
 					</Link>
 				))}
@@ -47,10 +48,10 @@ export default async function HomePage() {
 			<Link className='somm-entry' href='/recommend'>
 				<span className='stack'>
 					<span className='title-by'>
-						<span className='somm-entry-title'>{copy(lang,'AI 소믈리에 금나리','AI Sommelier','AIソムリエ')}</span>
+						<span className='somm-entry-title'>{copy(lang,'AI 소믈리에 금나리','AI Sommelier','AIソムリエ', 'Sumiller de IA')}</span>
 						<span className='by-line'>by ChatGPT</span>
 					</span>
-					<span className='somm-entry-sub'>{copy(lang,'취향과 곁들일 음식으로 와인 추천받기','Find a wine to pair with your food','お料理とお好みに合うワインを探す')}</span>
+					<span className='somm-entry-sub'>{copy(lang,'취향과 곁들일 음식으로 와인 추천받기','Find a wine to pair with your food','お料理とお好みに合うワインを探す', 'Encuentra un vino para tu plato')}</span>
 				</span>
 				<Icon name='arrow-right' />
 			</Link>
@@ -64,16 +65,16 @@ export default async function HomePage() {
 					style={{ width: '24px', height: 'auto', flex: 'none' }}
 				/>
 				<p className='stack'>
-					<span className='perk-label'>{copy(lang,'네이버 영수증 리뷰 작성 시','Leave a Naver receipt review','NAVERでレシートレビューを投稿すると')}</span>
+					<span className='perk-label'>{copy(lang,'네이버 영수증 리뷰 작성 시','Leave a Naver receipt review','NAVERでレシートレビューを投稿すると', 'Al publicar una reseña con tu recibo en Naver')}</span>
 					<span className='perk-main'>
-						<strong>{copy(lang,'5,000원','₩5,000','5,000ウォン')}</strong> {copy(lang,'할인','off','割引')}
+						<strong>{copy(lang,'5,000원','₩5,000','5,000ウォン', '₩5.000')}</strong> {copy(lang,'할인','off','割引', 'de descuento')}
 					</span>
 				</p>
 			</div>
 
 			{monthlyWines.length > 0 && (
 				<section className='monthly' aria-labelledby='monthly-h'>
-					<SectionHead id='monthly-h' title='Wine of the Month' ko={copy(lang,'이 달의 와인','','今月のワイン')} />
+					<SectionHead id='monthly-h' title={lang === 'es' ? 'Vino del mes' : 'Wine of the Month'} ko={copy(lang,'이 달의 와인','','今月のワイン', '')} />
 					<MonthlyWineList items={monthlyWines} />
 				</section>
 			)}

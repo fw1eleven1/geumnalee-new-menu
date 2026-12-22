@@ -24,10 +24,10 @@ export default async function GlassWinesPage() {
 				<div className='page'>
 					<div className='empty'>
 						<Image src='/images/logo_newmain.png' alt='' width={622} height={622} className='empty-mark' />
-						<p className='empty-title'>{copy(lang,'지금은 준비된 글라스 와인이 없어요','No wines by the glass today','現在グラスワインはありません')}</p>
-						<p className='empty-desc'>{copy(lang,'보틀 와인 리스트에서 오늘의 와인을 골라 보세요.','Explore our bottle list.','ボトルリストからお選びください。')}</p>
+						<p className='empty-title'>{copy(lang,'지금은 준비된 글라스 와인이 없어요','No wines by the glass today','現在グラスワインはありません', 'Hoy no hay vinos por copa')}</p>
+						<p className='empty-desc'>{copy(lang,'보틀 와인 리스트에서 오늘의 와인을 골라 보세요.','Explore our bottle list.','ボトルリストからお選びください。', 'Consulta nuestra selección de vinos por botella.')}</p>
 						<Link className='btn btn-ghost' href='/wines/conventional'>
-							{copy(lang,'보틀 와인 보기','View bottles','ボトルワインを見る')}
+							{copy(lang,'보틀 와인 보기','View bottles','ボトルワインを見る', 'Ver botellas')}
 							<Icon name='arrow-right' />
 						</Link>
 					</div>
@@ -43,7 +43,7 @@ export default async function GlassWinesPage() {
 				wines={wines}
 				order={['Champagne', 'Sparkling', 'Red', 'White', 'Orange']}
 				prefix='glass'
-				priceSuffix='/ Glass 120ml'
+				priceSuffix={lang === 'es' ? '/ copa de 120 ml' : '/ Glass 120ml'}
 			/>
 		</>
 	);

@@ -23,7 +23,7 @@ function Placeholder({ lang }: { lang: Locale }) {
 	return (
 		<span className='dish-ph'>
 			<Image src='/images/logo_newmain.png' alt='' width={622} height={622} />
-			<span>{copy(lang, '사진 준비 중', 'Photo coming soon', '写真準備中')}</span>
+			<span>{copy(lang, '사진 준비 중', 'Photo coming soon', '写真準備中', 'Foto próximamente')}</span>
 		</span>
 	);
 }
@@ -118,7 +118,7 @@ export default function TapasMenu({ groups, lang }: { lang: Locale; groups: Tapa
 									<span className='dish-text'>
 										<span className='dish-name'>{item.name}</span>
 										{item.desc && <span className='dish-desc'>{item.desc}</span>}
-										<span className='dish-price'>{lang !== 'ko' && '₩'}{won(item.price)}</span>
+										<span className='dish-price'>{lang !== 'ko' && '₩'}{won(item.price, lang)}</span>
 									</span>
 									<span className='dish-thumb'>
 										{item.img ? (
@@ -145,8 +145,8 @@ export default function TapasMenu({ groups, lang }: { lang: Locale; groups: Tapa
 						tabIndex={-1}
 						ref={panelRef}>
 						<div className='sheet-bar'>
-							<span className='eyebrow'>{copy(lang, 'Tapas · 타파스', 'Tapas', 'Tapas · タパス')}</span>
-							<button type='button' className='icon-btn' aria-label={copy(lang, '닫기', 'Close', '閉じる')} onClick={close} ref={closeBtnRef}>
+							<span className='eyebrow'>{copy(lang, 'Tapas · 타파스', 'Tapas', 'Tapas · タパス', 'Tapas')}</span>
+							<button type='button' className='icon-btn' aria-label={copy(lang, '닫기', 'Close', '閉じる', 'Cerrar')} onClick={close} ref={closeBtnRef}>
 								<Icon name='close' />
 							</button>
 						</div>
@@ -163,10 +163,10 @@ export default function TapasMenu({ groups, lang }: { lang: Locale; groups: Tapa
 								<h2 className='sheet-name' id='sheet-title'>
 									{selected.name}
 								</h2>
-								<p className='sheet-price'>{lang !== 'ko' && '₩'}{won(selected.price)}</p>
+								<p className='sheet-price'>{lang !== 'ko' && '₩'}{won(selected.price, lang)}</p>
 								{selected.desc && <p className='sheet-desc'>{selected.desc}</p>}
 								<Link className='btn btn-ghost' href={`/recommend?tapas=${selected.id}&from=tapas`}>
-									{copy(lang, '이 메뉴와 어울리는 와인 찾기', 'Find a wine for this dish', 'この料理に合うワインを探す')}
+									{copy(lang, '이 메뉴와 어울리는 와인 찾기', 'Find a wine for this dish', 'この料理に合うワインを探す', 'Buscar un vino para este plato')}
 									<Icon name='arrow-right' />
 								</Link>
 							</div>

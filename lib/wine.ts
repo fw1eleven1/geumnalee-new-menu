@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/locale';
 import type { Wine } from '@/types';
 
 /** 와인 종류별 표기 — 섹션 제목(영문), 한글 부제, 바로가기 라벨 */
@@ -9,7 +10,7 @@ export const WINE_TYPE_META: Record<Wine['type'], { title: string; ko: string; l
 	Orange: { title: 'Orange', ko: '오렌지', label: 'ORANGE' },
 };
 
-export const won = (n: number) => n.toLocaleString('ko-KR');
+export const won = (n: number, lang?: Locale) => n.toLocaleString(lang === 'es' ? 'es-ES' : 'ko-KR');
 
 /** 'France > Bourgogne' → 'France · Bourgogne' */
 export const formatRegion = (made: string | null) =>

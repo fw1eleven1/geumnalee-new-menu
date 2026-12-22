@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
 	try {
 		const data = await req.json().catch(() => null);
 		if (!data || !isId(data.id) || !isId(data.event) || !pages.includes(data.path) ||
-			!['ko', 'en', 'ja'].includes(data.lang)) return new Response(null, { status: 400 });
+			!['ko', 'en', 'ja', 'es'].includes(data.lang)) return new Response(null, { status: 400 });
 		const primary = req.headers.get('accept-language')?.split(/[,;]/)[0] || '';
 		const result = await fetch(new URL('/rest/v1/rpc/record_menu_visit', url), {
 			method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(4000),

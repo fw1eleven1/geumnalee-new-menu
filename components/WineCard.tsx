@@ -59,7 +59,7 @@ export default function WineCard({ wine: v, price, unit, href }: WineCardProps) 
 				)}
 				{v.grape && <p className='wine-grape'>{v.grape}</p>}
 				<p className='wine-price'>
-					{price ?? <span className='price-now'>{translated && '₩'}{won(v.price)}</span>}
+					{price ?? <span className='price-now'>{translated && '₩'}{won(v.price, lang)}</span>}
 					{unit && <span className='price-unit'>{unit}</span>}
 				</p>
 				{desc && (
@@ -78,7 +78,7 @@ export default function WineCard({ wine: v, price, unit, href }: WineCardProps) 
 				)}
 				{href && (
 					<span className='wine-go'>
-						{copy(lang, '리스트에서 보기', 'View in wine list', 'リストで見る')}
+						{copy(lang, '리스트에서 보기', 'View in wine list', 'リストで見る', 'Ver en la carta de vinos')}
 						<Icon name='arrow-right' />
 					</span>
 				)}

@@ -41,25 +41,25 @@ const readPrefill = () => new URLSearchParams(window.location.search).get('tapas
 const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function RecommendForm({ initialTapasOptions, lang }: RecommendFormProps) {
-	const t = (ko: string, en: string, ja: string) => copy(lang, ko, en, ja);
+	const t = (ko: string, en: string, ja: string, es: string) => copy(lang, ko, en, ja, es);
 	const WINE_TYPES = [
-		{ value: 'red', label: t('레드', 'Red', '赤') },
-		{ value: 'white', label: t('화이트', 'White', '白') },
-		{ value: 'orange', label: t('오렌지', 'Orange', 'オレンジ'), only: 'natural' },
-		{ value: 'sparkling', label: t('스파클링', 'Sparkling', 'スパークリング'), only: 'conventional' },
+		{ value: 'red', label: t('레드', 'Red', '赤', 'Tinto') },
+		{ value: 'white', label: t('화이트', 'White', '白', 'Blanco') },
+		{ value: 'orange', label: t('오렌지', 'Orange', 'オレンジ', 'Naranja'), only: 'natural' },
+		{ value: 'sparkling', label: t('스파클링', 'Sparkling', 'スパークリング', 'Espumoso'), only: 'conventional' },
 	] as const;
 
 	const BODIES = [
-		{ value: '가벼운 바디감', label: t('가벼운', 'Light', '軽め') },
-		{ value: '적당한 바디감', label: t('적당한', 'Medium', '中程度') },
-		{ value: '묵직한 바디감', label: t('묵직한', 'Full', '重め') },
+		{ value: '가벼운 바디감', label: t('가벼운', 'Light', '軽め', 'Ligero') },
+		{ value: '적당한 바디감', label: t('적당한', 'Medium', '中程度', 'Medio') },
+		{ value: '묵직한 바디감', label: t('묵직한', 'Full', '重め', 'Con cuerpo') },
 	];
 
 	const TASTES = [
-		{ value: '', label: t('상관없음', 'No preference', 'おまかせ') },
-		{ value: 'acid', label: t('산미', 'Acidity', '酸味') },
-		{ value: 'tannin', label: t('탄닌감', 'Tannins', 'タンニン') },
-		{ value: 'sweet', label: t('단맛', 'Sweetness', '甘み') },
+		{ value: '', label: t('상관없음', 'No preference', 'おまかせ', 'Me da igual') },
+		{ value: 'acid', label: t('산미', 'Acidity', '酸味', 'Acidez') },
+		{ value: 'tannin', label: t('탄닌감', 'Tannins', 'タンニン', 'Taninos') },
+		{ value: 'sweet', label: t('단맛', 'Sweetness', '甘み', 'Dulzor') },
 	];
 
 	const [myselect, setMyselect] = useState<MySelect>({
@@ -115,7 +115,7 @@ export default function RecommendForm({ initialTapasOptions, lang }: RecommendFo
 			const json = await response.json();
 
 			if (!response.ok || json.result !== 'success' || json.locale !== lang || !Array.isArray(json.recommendations)) {
-				setRequestError(t('추천을 받지 못했어요. 잠시 후 다시 시도해 주세요.', 'We couldn’t find a pairing. Please try again shortly.', 'おすすめを取得できませんでした。しばらくしてからお試しください。'));
+				setRequestError(t('추천을 받지 못했어요. 잠시 후 다시 시도해 주세요.', 'We couldn’t find a pairing. Please try again shortly.', 'おすすめを取得できませんでした。しばらくしてからお試しください。', 'No hemos podido encontrar un maridaje. Inténtalo de nuevo en unos instantes.'));
 				return;
 			}
 
@@ -127,13 +127,13 @@ export default function RecommendForm({ initialTapasOptions, lang }: RecommendFo
 				picks.push({ wine, reason: item.reason });
 			}
 			if (!picks.length || picks.length > 3 || picks.length !== json.recommendations.length) {
-				setRequestError(t('현재 판매 중인 와인으로 추천을 확인하지 못했어요. 다시 시도해 주세요.', 'Availability has changed. Please try again.', '在庫状況が変わりました。もう一度お試しください。'));
+				setRequestError(t('현재 판매 중인 와인으로 추천을 확인하지 못했어요. 다시 시도해 주세요.', 'Availability has changed. Please try again.', '在庫状況が変わりました。もう一度お試しください。', 'Ha cambiado la disponibilidad de los vinos. Vuelve a intentarlo.'));
 				return;
 			}
 			setRecommended(picks);
 		} catch (err) {
 			console.error(err);
-			setRequestError(t('추천을 받지 못했어요. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.', 'Check your connection and try again.', '通信環境をご確認のうえ、もう一度お試しください。'));
+			setRequestError(t('추천을 받지 못했어요. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.', 'Check your connection and try again.', '通信環境をご確認のうえ、もう一度お試しください。', 'Comprueba tu conexión y vuelve a intentarlo.'));
 		} finally {
 			setIsLoading(false);
 		}
@@ -192,7 +192,7 @@ export default function RecommendForm({ initialTapasOptions, lang }: RecommendFo
 					sendToAI();
 				}}>
 				<fieldset>
-					<legend>{t('와인 타입', 'Wine type', 'ワインの種類')}</legend>
+					<legend>{t('와인 타입', 'Wine type', 'ワインの種類', 'Tipo de vino')}</legend>
 					<div className='seg'>
 						{WINE_TYPES.filter((t) => !('only' in t) || t.only === myselect.category).map((t) => (
 							<label key={t.value} className='choice'>
@@ -211,16 +211,16 @@ export default function RecommendForm({ initialTapasOptions, lang }: RecommendFo
 
 				<div className={`field${fieldError ? ' is-error' : ''}`}>
 					<label className='label' id='tapas1-label' htmlFor='tapas1'>
-						{t('곁들일 음식', 'Dish', 'お料理')}<span className='req'>{t('필수', 'Required', '必須')}</span>
+						{t('곁들일 음식', 'Dish', 'お料理', 'Plato')}<span className='req'>{t('필수', 'Required', '必須', 'Obligatorio')}</span>
 					</label>
 					<SelectSheet
-						closeLabel={t('닫기', 'Close', '閉じる')}
+						closeLabel={t('닫기', 'Close', '閉じる', 'Cerrar')}
 						id='tapas1'
 						labelId='tapas1-label'
-						title={t('곁들일 음식', 'Dish', 'お料理')}
+						title={t('곁들일 음식', 'Dish', 'お料理', 'Plato')}
 						value={tapasId}
-						placeholder={t('음식을 선택해 주세요', 'Choose a dish', '料理を選んでください')}
-						options={tapasOptions(tapas2Id, t('추가 음식으로 선택됨', 'Selected as second dish', '追加のお料理で選択済み'))}
+						placeholder={t('음식을 선택해 주세요', 'Choose a dish', '料理を選んでください', 'Elige un plato')}
+						options={tapasOptions(tapas2Id, t('추가 음식으로 선택됨', 'Selected as second dish', '追加のお料理で選択済み', 'Ya elegido como segundo plato'))}
 						onChange={handleTapas}
 						describedBy={fieldError ? 'tapas1-err' : undefined}
 						triggerRef={tapasRef}
@@ -228,30 +228,30 @@ export default function RecommendForm({ initialTapasOptions, lang }: RecommendFo
 					{fieldError && (
 						<p className='field-error' id='tapas1-err'>
 							<Icon name='alert' />
-							<span>{t('곁들일 음식을 한 가지 골라 주세요. 음식에 맞춰 와인을 추천해 드려요.', 'Choose a dish so we can suggest a pairing.', 'お料理を一品選んでください。')}</span>
+							<span>{t('곁들일 음식을 한 가지 골라 주세요. 음식에 맞춰 와인을 추천해 드려요.', 'Choose a dish so we can suggest a pairing.', 'お料理を一品選んでください。', 'Elige un plato para que podamos recomendarte un vino.')}</span>
 						</p>
 					)}
 				</div>
 
 				<div className='field'>
 					<label className='label' id='tapas2-label' htmlFor='tapas2'>
-						{t('추가 음식', 'Second dish', 'もう一品')}<span className='opt'>{t('선택', 'Optional', '任意')}</span>
+						{t('추가 음식', 'Second dish', 'もう一品', 'Segundo plato')}<span className='opt'>{t('선택', 'Optional', '任意', 'Opcional')}</span>
 					</label>
 					<SelectSheet
-						closeLabel={t('닫기', 'Close', '閉じる')}
+						closeLabel={t('닫기', 'Close', '閉じる', 'Cerrar')}
 						id='tapas2'
 						labelId='tapas2-label'
-						title={t('추가 음식', 'Second dish', 'もう一品')}
+						title={t('추가 음식', 'Second dish', 'もう一品', 'Segundo plato')}
 						value={tapas2Id}
-						placeholder={t('선택 안 함', 'None', '選択しない')}
-						emptyLabel={t('선택 안 함', 'None', '選択しない')}
-						options={tapasOptions(tapasId, t('곁들일 음식으로 선택됨', 'Already selected', '選択済み'))}
+						placeholder={t('선택 안 함', 'None', '選択しない', 'Ninguno')}
+						emptyLabel={t('선택 안 함', 'None', '選択しない', 'Ninguno')}
+						options={tapasOptions(tapasId, t('곁들일 음식으로 선택됨', 'Already selected', '選択済み', 'Ya elegido como primer plato'))}
 						onChange={setTapas2Id}
 					/>
 				</div>
 
 				<fieldset>
-					<legend>{t('바디감', 'Body', 'ボディ')}</legend>
+					<legend>{t('바디감', 'Body', 'ボディ', 'Cuerpo')}</legend>
 					<div className='seg'>
 						{BODIES.map((b) => (
 							<label key={b.value} className='choice'>
@@ -270,7 +270,7 @@ export default function RecommendForm({ initialTapasOptions, lang }: RecommendFo
 
 				<fieldset>
 					<legend>
-						{t('더 원하는 맛', 'Taste preference', 'お好みの味わい')}<span className='opt'>{t('선택', 'Optional', '任意')}</span>
+						{t('더 원하는 맛', 'Taste preference', 'お好みの味わい', '¿Qué prefieres destacar?')}<span className='opt'>{t('선택', 'Optional', '任意', 'Opcional')}</span>
 					</legend>
 					<div className='picks'>
 						{TASTES.map((t) => (
@@ -297,7 +297,7 @@ export default function RecommendForm({ initialTapasOptions, lang }: RecommendFo
 
 				{!recommended.length && (
 					<button className='btn btn-primary' type='submit' aria-busy={isLoading} disabled={isLoading}>
-						{isLoading ? t('추천하는 중…', 'Finding wines…', '選んでいます…') : t('와인 추천받기', 'Find my wines', 'おすすめを見る')}
+						{isLoading ? t('추천하는 중…', 'Finding wines…', '選んでいます…', 'Buscando vinos…') : t('와인 추천받기', 'Find my wines', 'おすすめを見る', 'Recomiéndame un vino')}
 					</button>
 				)}
 			</form>
@@ -305,7 +305,7 @@ export default function RecommendForm({ initialTapasOptions, lang }: RecommendFo
 			<div ref={resultRef} aria-live='polite'>
 				{isLoading && (
 					<div className='loading'>
-						<p className='loading-msg'>{t('AI 소믈리에 금나리가 답변을 작성하고 있어요…', 'Our AI sommelier is matching wines to your meal…', 'AIソムリエがお料理に合うワインを選んでいます…')}</p>
+						<p className='loading-msg'>{t('AI 소믈리에 금나리가 답변을 작성하고 있어요…', 'Our AI sommelier is matching wines to your meal…', 'AIソムリエがお料理に合うワインを選んでいます…', 'Nuestro sumiller de IA está eligiendo los vinos que mejor van con tu comida…')}</p>
 						<div className='loading-track' aria-hidden='true'>
 							<i />
 						</div>
@@ -325,7 +325,7 @@ export default function RecommendForm({ initialTapasOptions, lang }: RecommendFo
 
 				{!isLoading && recommended.length > 0 && (
 					<section className='result' aria-labelledby='result-h'>
-						<SectionHead id='result-h' title='For You' ko={t('금나리의 추천', '', 'おすすめのワイン')} />
+						<SectionHead id='result-h' title={lang === 'es' ? 'Para ti' : 'For You'} ko={t('금나리의 추천', '', 'おすすめのワイン', '')} />
 						<ul className='wine-list' role='list'>
 							{recommended.map(({ wine, reason }) => (
 								<li key={wine.id}>
@@ -336,7 +336,7 @@ export default function RecommendForm({ initialTapasOptions, lang }: RecommendFo
 						</ul>
 
 						<button type='button' className='btn btn-ghost' onClick={resetRecommend}>
-							{t('다시 추천받기', 'Try another pairing', 'もう一度選ぶ')}
+							{t('다시 추천받기', 'Try another pairing', 'もう一度選ぶ', 'Buscar otro maridaje')}
 						</button>
 					</section>
 				)}
